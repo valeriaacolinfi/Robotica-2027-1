@@ -1,0 +1,76 @@
+<robot name="robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- 
+    Brazo de 3 juntas hecho con xacro. En lugar de escribir cada eslabón
+    y cada junta completos, se arma un molde y se reutiliza.
+  -->
+
+  <!-- propiedades, son como variables (se usan con ${nombre}) -->
+  <!-- por ahora están declaradas pero las medidas abajo van a mano -->
+  <xacro:property name="length" value="0.3"/>
+  <xacro:property name="width" value="0.05"/>
+
+  <!-- colores en rgba, se definen una vez y luego se llaman por nombre -->
+  <material name="black">
+    <color rgba="0 0 0 1"/>
+  </material>
+  <material name="cyan">
+    <color rgba="0 1 1 1"/>
+  </material>
+  <material name="magenta">
+    <color rgba="1 0 1 1"/>
+  </material>
+  <material name="yellow">
+    <color rgba="1 1 0 1"/>
+  </material>
+
+
+
+  <!-- macros -->
+
+  <!-- molde de eslabón: una caja. Lo que lleva := es el valor
+       que toma si no se le manda nada -->
+  <xacro:macro name="link_macro" params="name box:='0 0 0' xyz:='0 0 0' rpy:='0 0 0' material:='black'">
+    <link name="${name}">
+    <visual>
+      <geometry>
+        <!-- largo, ancho y alto en metros -->
+        <box size="${box}"/>
+      </geometry>
+      <!-- mueve y gira la caja respecto a la junta -->
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <material name="${material}"/>
+    </visual>
+  </link>
+  </xacro:macro>
+
+  <!-- molde de junta: dice qué pieza se une con cuál y dónde.
+       Estos no tienen valor por defecto, hay que mandarlos todos -->
+  <xacro:macro name="joint_macro" params="name type parent child rpy xyz">
+  <joint name="${name}" type="${type}"> 
+    <parent link="${parent}"/>
+    <child link="${child}"/>
+    <!-- todas giran sobre su eje z -->
+    <axis xyz="0 0 1"/>
+    <!-- recorrido de casi ±180°, par máximo en Nm y velocidad en rad/s -->
+    <limit lower="-3.14" upper ="3.14" effort="10.0" velocity="10.0"/>
+    <origin rpy="${rpy}" xyz="${xyz}"/> 
+  </joint>
+  </xacro:macro>
+
+  <!-- eslabones -->
+  <!-- la base se baja 5 cm para que su cara de arriba quede en z=0.
+       Los tramos se recorren 15 cm para que giren desde un extremo -->
+  <xacro:link_macro name="base_link"      box="0.5 0.5 0.1"   xyz="0 0 -0.05" material="black"/>
+  <xacro:link_macro name="shoulder_link"  box="0.3 0.05 0.05" xyz="0.15 0 0"  material="cyan"/>
+  <xacro:link_macro name="arm_link"       box="0.3 0.05 0.05" xyz="0.15 0 0"  material="magenta"/>
+  <xacro:link_macro name="forearm_link"   box="0.3 0.05 0.05" xyz="0.15 0 0"  material="yellow"/>
+
+  <!-- juntas -->
+  <!-- el hombro va rotado 90° en x para que el brazo se mueva en el plano XZ,
+       codo y muñeca van 30 cm adelante, al final del tramo anterior -->
+  <xacro:joint_macro name="shoulder_joint"  type="revolute" parent="base_link"      child="shoulder_link" rpy="1.57 0 0"  xyz="0 0 0"/>
+  <xacro:joint_macro name="arm_joint"       type="revolute" parent="shoulder_link"  child="arm_link"      rpy="0 0 0"     xyz="0.3 0 0"/>
+  <xacro:joint_macro name="forearm_joint"   type="revolute" parent="arm_link"       child="forearm_link"  rpy="0 0 0"     xyz="0.3 0 0"/>
+
+</robot>

@@ -1,0 +1,98 @@
+<robot name="robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!--- -eslabones -->
+
+  <!-- base, una placa semitransparente -->
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <box size="0.5 0.5 0.1"/>
+      </geometry>
+      <!-- bajada 5 cm para que la cara de arriba quede en z=0 -->
+      <origin xyz="0 0 -0.05"/>
+      <material name="black">
+        <color rgba="0 0 0 0.5"/>
+      </material>
+    </visual>
+  </link>
+
+  <!-- primer tramo, 30 cm -->
+  <link name="shoulder_link">
+    <visual>
+      <geometry>
+        <box size="0.3 0.05 0.05"/>
+      </geometry>
+      <!-- se recorre 15 cm en x (la mitad del largo), así un extremo queda
+           en la junta y gira desde la punta. Sin esto giraría desde el centro -->
+      <origin xyz="0.15 0 0"/>
+      <material name="cyan">
+        <color rgba="0 1 1 1"/>
+      </material>
+    </visual>
+  </link>
+
+  <!-- segundo tramo, igual que el anterior -->
+  <link name="arm_link">
+    <visual>
+      <geometry>
+        <box size="0.3 0.05 0.05"/>
+      </geometry>
+      <origin xyz="0.15 0 0"/>
+      <material name="magenta">
+        <color rgba="1 0 1 1"/>
+      </material>
+    </visual>
+  </link>
+
+  <!-- último tramo -->
+  <link name="forearm_link">
+    <visual>
+      <geometry>
+        <box size="0.3 0.05 0.05"/>
+      </geometry>
+      <origin xyz="0.15 0 0"/>
+      <material name="yellow">
+        <color rgba="1 1 0 1"/>
+      </material>
+    </visual>
+  </link>
+
+  <!-- juntas, las tres son de revolute sobre z -->
+ <!-- 
+    Cada una conecta un padre con un hijo. Son revolute, o sea que giran
+    con tope  
+    El origin dice dónde está la junta medida desde el padre.
+  -->
+  
+    <!-- hombro: une la base con el primer tramo -->
+  <joint name="shoulder_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="shoulder_link"/>
+    <axis xyz="0 0 1"/>
+    <!-- lower y upper en radianes (casi ±180°), effort es el par máximo
+         en Nm y velocity la velocidad máxima en rad/s -->
+    <limit lower="-3.14" upper ="3.14" effort="10.0" velocity="10.0"/>
+     <!-- se rota 90° en x (1.57 rad), con eso el eje z
+         de la junta queda acostado y el brazo sube y baja en el plano XZ.
+         rpy es roll, pitch, yaw -->
+    <origin rpy="1.57 0 0" xyz="0 0 0"/> 
+  </joint>
+
+  <!-- va en la punta del primer tramo -->
+  <joint name="arm_joint" type="revolute">
+    <parent link="shoulder_link"/>
+    <child link="arm_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14" upper ="3.14" effort="10.0" velocity="10.0"/>
+    <origin xyz="0.3 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- y esta en la punta del segundo -->
+  <joint name="forearm_joint" type="revolute">
+    <parent link="arm_link"/>
+    <child link="forearm_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14" upper ="3.14" effort="10.0" velocity="10.0"/>
+    <origin xyz="0.3 0 0"/>
+  </joint>
+</robot>
